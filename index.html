@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>912 Cyber Quiz - Hackathon Cybersécurité Madagascar</title>
+    <!-- Intégration de la bibliothèque QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0a1f3e 0%, #0c2a4f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Barre 912 */
+        .emergency-bar {
+            background: #e31b23;
+            color: white;
+            text-align: center;
+            padding: 14px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .emergency-bar span:first-child {
+            background: white;
+            color: #e31b23;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+        }
+        .emergency-bar span:last-child {
+            font-size: 1.1rem;
+        }
+
+        /* En-tête */
+        .quiz-header {
+            padding: 24px 28px 12px 28px;
+            background: white;
+            border-bottom: 2px solid #eef2f7;
+        }
+        .quiz-header h1 {
+            font-size: 1.9rem;
+            color: #0a2b44;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .quiz-header h1 small {
+            font-size: 0.8rem;
+            background: #f0f4fa;
+            padding: 4px 14px;
+            border-radius: 30px;
+            color: #1e4a7a;
+            font-weight: 500;
+        }
+        .quiz-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #3a5a7a;
+            background: #f5f8fc;
+            padding: 8px 16px;
+            border-radius: 30px;
+        }
+
+        /* Zone question */
+        .question-area {
+            padding: 28px;
+            background: white;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0a2b44;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        /* Options */
+        .answers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .answer-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: #f5f8fc;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        .answer-option:hover {
+            background: #e8edf5;
+            border-color: #b0c8e0;
+        }
+        .answer-option.selected {
+            background: #d4e4ff;
+            border-color: #1a6bc4;
+            box-shadow: 0 0 0 3px rgba(26, 107, 196, 0.2);
+        }
+        .answer-prefix {
+            font-weight: 700;
+            color: #1a6bc4;
+            background: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .answer-option.selected .answer-prefix {
+            background: #1a6bc4;
+            color: white;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .nav-buttons button {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .prev-btn {
+            background: #e8edf5;
+            color: #2a4a6a;
+        }
+        .prev-btn:hover:not(:disabled) {
+            background: #d0dcee;
+        }
+        .prev-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .next-btn {
+            background: #0a2b44;
+            color: white;
+            flex: 1;
+        }
+        .next-btn:hover:not(:disabled) {
+            background: #1a4a6a;
+            transform: scale(1.02);
+        }
+        .next-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Résultats */
+        .result-area {
+            padding: 40px 28px;
+            text-align: center;
+            background: white;
+        }
+        .result-area h2 {
+            font-size: 2rem;
+            color: #0a2b44;
+        }
+        .result-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #e31b23;
+            margin: 20px 0;
+        }
+        .result-message {
+            font-size: 1.1rem;
+            color: #1a3a5a;
+            background: #f0f4fa;
+            padding: 16px;
+            border-radius: 40px;
+            margin: 20px 0;
+        }
+        .restart-btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 40px;
+            background: #0a2b44;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .restart-btn:hover {
+            background: #1a4a6a;
+            transform: scale(1.03);
+        }
+
+        /* Footer */
+        .footer-note {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.8rem;
+            color: #8aa0b8;
+            background: #f5f8fc;
+            border-top: 1px solid #e8edf5;
+        }
+
+        /* --- SECTION QR CODE & PARTAGE --- */
+        .share-section {
+            background: #f0f4fa;
+            padding: 20px 28px 28px;
+            border-top: 2px solid #dce4ee;
+            text-align: center;
+        }
+        .share-section h3 {
+            color: #0a2b44;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+        }
+        .qr-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .qr-box {
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: inline-block;
+        }
+        #qrcode {
+            width: 140px;
+            height: 140px;
+        }
+        #qrcode img,
+        #qrcode canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .share-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        .share-link-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 6px 12px 6px 18px;
+            border-radius: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            max-width: 100%;
+        }
+        .share-link-box input {
+            border: none;
+            background: transparent;
+            font-size: 0.85rem;
+            color: #1a3a5a;
+            width: 200px;
+            outline: none;
+            font-weight: 500;
+        }
+        .share-link-box button {
+            background: #0a2b44;
+            color: white;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .share-link-box button:hover {
+            background: #1a4a6a;
+        }
+        .btn-whatsapp {
+            background: #25D366 !important;
+            color: white !important;
+            padding: 8px 24px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-whatsapp:hover {
+            transform: scale(1.04);
+            opacity: 0.9;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                border-radius: 24px;
+            }
+            .question-text {
+                font-size: 1.05rem;
+            }
+            .answer-option {
+                padding: 12px 14px;
+                font-size: 0.9rem;
+            }
+            .quiz-header h1 {
+                font-size: 1.4rem;
+            }
+            .nav-buttons button {
+                padding: 10px 18px;
+                font-size: 0.9rem;
+            }
+            .share-link-box input {
+                width: 120px;
+                font-size: 0.75rem;
+            }
+            .qr-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quizApp">
+
+        <!-- Barre 912 -->
+        <div class="emergency-bar">
+            <span>912</span>
+            <span>Numéro vert - Un doute, une arnaque ? Appelez gratuitement</span>
+        </div>
+
+        <!-- Contenu dynamique du quiz -->
+        <div id="dynamicContent"></div>
+
+        <!-- SECTION QR CODE & PARTAGE (toujours visible) -->
+        <div class="share-section">
+            <h3>📲 Partagez ce quiz autour de vous</h3>
+            <div class="qr-row">
+                <div class="qr-box">
+                    <div id="qrcode"></div>
+                </div>
+                <div class="share-buttons">
+                    <div class="share-link-box">
+                        <input type="text" id="shareLinkInput" readonly value="Chargement...">
+                        <button id="copyLinkBtn">Copier</button>
+                    </div>
+                    <a href="#" id="whatsappShareBtn" class="btn-whatsapp" target="_blank">
+                        📱 Partager sur WhatsApp
+                    </a>
+                </div>
+            </div>
+            <p style="font-size:0.75rem; color:#6a8aaa; margin-top:12px;">
+                Scannez le QR Code ou copiez le lien pour accéder au quiz depuis votre téléphone.
+            </p>
+        </div>
+
+        <div class="footer-note">
+            Campagne de sensibilisation | Hackathon Cyber sécurité Madagascar - Protégeons notre avenir numérique
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. QUESTIONS DU QUIZ
+        // ============================================================
+        const questions = [{
+            text: "Vous recevez un SMS d'une banque : 'Votre compte va être bloqué, cliquez ici : bit.ly/banque-secure'. Que faites-vous ?",
+            options: [
+                "Je clique immédiatement pour sécuriser mon compte",
+                "Je rappelle le numéro affiché",
+                "Je ne clique pas, je vérifie directement sur l'application officielle de ma banque"
+            ],
+            correct: 2
+        }, {
+            text: "Lequel de ces mots de passe est le PLUS sûr ?",
+            options: [
+                "123456",
+                "Mada2024",
+                "T$9kL#7p@2!vM&z"
+            ],
+            correct: 2
+        }, {
+            text: "Vous êtes dans un café et vous voyez un Wi-Fi public gratuit 'Free_WiFi_Mada'. Quelle est la bonne attitude ?",
+            options: [
+                "Je me connecte sans réfléchir, c'est gratuit",
+                "Je fais des achats en ligne car c'est rapide",
+                "Je l'évite pour les données sensibles, j'utilise mes données mobiles si possible"
+            ],
+            correct: 2
+        }, {
+            text: "Qu'est-ce que la double authentification (2FA) ?",
+            options: [
+                "Deux mots de passe identiques",
+                "Une vérification en deux étapes (mot de passe + code reçu par SMS ou application)",
+                "Un pare-feu double couche"
+            ],
+            correct: 1
+        }, {
+            text: "Vous êtes victime de chantage en ligne ou une tentative de piratage de votre compte. Que devez-vous faire ?",
+            options: [
+                "Supprimer mon compte sans rien dire",
+                "Payer la rançon demandée",
+                "Conserver les preuves, changer mes mots de passe et appeler le 912 (cyber-urgence)"
+            ],
+            correct: 2
+        }];
+
+        // ============================================================
+        // 2. ÉTAT DU QUIZ
+        // ============================================================
+        let currentIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let quizFinished = false;
+
+        // ============================================================
+        // 3. FONCTIONS UTILITAIRES
+        // ============================================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================================
+        // 4. RENDU DU QUIZ
+        // ============================================================
+        function render() {
+            const container = document.getElementById("dynamicContent");
+            if (!container) return;
+
+            // --- AFFICHAGE DES RÉSULTATS ---
+            if (quizFinished) {
+                const score = userAnswers.reduce((acc, ans, idx) => {
+                    return acc + (ans === questions[idx].correct ? 1 : 0);
+                }, 0);
+                const total = questions.length;
+                let message = "";
+                if (score === total) message =
+                    "🌟 Excellent ! Vous êtes un cyber-héros ! Continuez à sensibiliser autour de vous.";
+                else if (score >= 3) message =
+                    "✅ Bonne base ! Perfectionnez vos réflexes et partagez ce quiz. Le 912 est là pour vous aider.";
+                else message =
+                    "⚠️ Attention ! Les cybermenaces sont réelles. Relisez les bonnes pratiques et notez bien le 912. On se protège ensemble !";
+
+                container.innerHTML = `
+                    <div class="result-area">
+                        <h2>🏆 Votre score</h2>
+                        <div class="result-score">${score} / ${total}</div>
+                        <div class="result-message">${message}</div>
+                        <button class="restart-btn" id="restartQuiz">🔄 Rejouer le quiz</button>
+                        <div style="margin-top:20px; font-size:0.9rem; background:#ffe8e0; padding:12px; border-radius:40px;">
+                            En cas de doute ou de cyber-arnaque : <strong>912</strong> (appel gratuit)
+                        </div>
+                    </div>
+                `;
+
+                const restartBtn = document.getElementById("restartQuiz");
+                if (restartBtn) {
+                    restartBtn.addEventListener("click", () => {
+                        userAnswers = new Array(questions.length).fill(null);
+                        currentIndex = 0;
+                        quizFinished = false;
+                        render();
+                    });
+                }
+                return;
+            }
+
+            // --- AFFICHAGE D'UNE QUESTION ---
+            const q = questions[currentIndex];
+            const selectedIdx = userAnswers[currentIndex];
+            const isAnswered = selectedIdx !== null;
+            const letters = ["A", "B", "C"];
+
+            let optionsHtml = "";
+            q.options.forEach((opt, idx) => {
+                const isSelected = (selectedIdx === idx);
+                const selectedClass = isSelected ? "selected" : "";
+                optionsHtml += `
+                    <div class="answer-option ${selectedClass}" data-opt-index="${idx}">
+                        <span class="answer-prefix">${letters[idx]}</span>
+                        <span>${escapeHtml(opt)}</span>
+                    </div>
+                `;
+            });
+
+            const prevDisabled = (currentIndex === 0) ? "disabled" : "";
+            const nextLabel = (currentIndex === questions.length - 1) ? "📊 Résultats" : "➡️ Suivant";
+            const nextDisabled = (!isAnswered) ? "disabled" : "";
+            const progress = `Question ${currentIndex+1} / ${questions.length}`;
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+
+            container.innerHTML = `
+                <div class="quiz-header">
+                    <h1>
+                        912 Cyber Quiz
+                        <small>Testez votre sécurité en ligne</small>
+                    </h1>
+                    <div class="quiz-stats">
+                        <span>${progress}</span>
+                        <span>✅ ${answeredCount} répondues</span>
+                    </div>
+                </div>
+                <div class="question-area">
+                    <div class="question-text">${escapeHtml(q.text)}</div>
+                    <div class="answers-list" id="answersList">
+                        ${optionsHtml}
+                    </div>
+                    <div class="nav-buttons">
+                        <button class="prev-btn" ${prevDisabled} id="prevBtn">⬅️ Précédent</button>
+                        <button class="next-btn" ${nextDisabled} id="nextBtn">${nextLabel}</button>
+                    </div>
+                </div>
+            `;
+
+            // --- ÉVÉNEMENTS : CLIC SUR RÉPONSE ---
+            document.querySelectorAll(".answer-option").forEach(div => {
+                div.addEventListener("click", function() {
+                    if (quizFinished) return;
+                    const optIndex = parseInt(this.dataset.optIndex);
+                    if (isNaN(optIndex)) return;
+                    userAnswers[currentIndex] = optIndex;
+                    render();
+                });
+            });
+
+            // --- BOUTON PRÉCÉDENT ---
+            const prevBtn = document.getElementById("prevBtn");
+            if (prevBtn && !prevBtn.disabled) {
+                prevBtn.addEventListener("click", () => {
+                    if (currentIndex > 0) {
+                        currentIndex--;
+                        render();
+                    }
+                });
+            }
+
+            // --- BOUTON SUIVANT / RÉSULTATS ---
+            const nextBtn = document.getElementById("nextBtn");
+            if (nextBtn && !nextBtn.disabled) {
+                nextBtn.addEventListener("click", () => {
+                    if (!isAnswered) return;
+                    if (currentIndex === questions.length - 1) {
+                        quizFinished = true;
+                        render();
+                    } else {
+                        currentIndex++;
+                        render();
+                    }
+                });
+            }
+        }
+
+        // ============================================================
+        // 5. QR CODE ET PARTAGE (détection automatique de l'URL)
+        // ============================================================
+        function initShareSection() {
+            // L'URL de la page courante
+            const pageUrl = window.location.href;
+
+            // Remplir le champ input
+            const linkInput = document.getElementById('shareLinkInput');
+            if (linkInput) {
+                linkInput.value = pageUrl;
+            }
+
+            // --- GÉNÉRER LE QR CODE ---
+            const qrContainer = document.getElementById('qrcode');
+            if (qrContainer) {
+                // Vider l'ancien QR si existant
+                qrContainer.innerHTML = '';
+                try {
+                    new QRCode(qrContainer, {
+                        text: pageUrl,
+                        width: 140,
+                        height: 140,
+                        colorDark: "#0a2b44",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (e) {
+                    qrContainer.innerHTML =
+                        '<p style="font-size:0.8rem; color:#999;">QR Code indisponible</p>';
+                    console.warn("QRCode generation error:", e);
+                }
+            }
+
+            // --- BOUTON COPIER ---
+            const copyBtn = document.getElementById('copyLinkBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function() {
+                    const input = document.getElementById('shareLinkInput');
+                    if (!input) return;
+                    navigator.clipboard.writeText(input.value).then(() => {
+                        const original = this.textContent;
+                        this.textContent = '✅ Copié !';
+                        setTimeout(() => { this.textContent = original; }, 2000);
+                    }).catch(() => {
+                        // Fallback : sélection manuelle
+                        input.select();
+                        document.execCommand('copy');
+                        const original = this.textContent;
+                        this.textContent = '✅ Copié !';
+                        setTimeout(() => { this.textContent = original; }, 2000);
+                    });
+                });
+            }
+
+            // --- BOUTON WHATSAPP ---
+            const waBtn = document.getElementById('whatsappShareBtn');
+            if (waBtn) {
+                const shareText = encodeURIComponent(
+                    "🔐 Teste tes réflexes en cybersécurité avec le 912 Cyber Quiz ! Réponds aux 5 questions et deviens un cyber-héros. 🚀"
+                    );
+                waBtn.href = `https://wa.me/?text=${shareText}%20${encodeURIComponent(pageUrl)}`;
+            }
+        }
+
+        // ============================================================
+        // 6. LANCEMENT
+        // ============================================================
+        // Attendre que le DOM soit chargé
+        document.addEventListener('DOMContentLoaded', function() {
+            render();
+            initShareSection();
+        });
+
+        // Re-générer le QR si l'URL change (ex: après redirection)
+        window.addEventListener('load', function() {
+            // Petit délai pour laisser le temps au rendu
+            setTimeout(initShareSection, 300);
+        });
+    </script>
+
+</body>
+</html>
